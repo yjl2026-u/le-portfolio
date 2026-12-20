@@ -4,17 +4,18 @@
 LE作品集 · 素材自动扫描脚本
 ============================================================
 作用：
-  扫描 assets/photos、assets/posters 与 assets/videos 文件夹，自动生成 data.auto.js，
+  扫描 assets/photos、assets/posters、assets/videos 与 assets/planning 文件夹，自动生成 data.auto.js，
   网页会把生成的作品与 data.js 里手写的作品合并显示。
 
 分类规则（零配置文件夹分类）：
-  - 摄影 / 海报 / 视频直接放在 assets/photos、assets/posters、assets/videos 根目录
-      -> 默认分类：摄影 / 海报 / 视频
+  - 摄影 / 海报 / 视频 / 策划直接放在 assets/photos、assets/posters、assets/videos、assets/planning 根目录
+      -> 默认分类：摄影 / 海报 / 视频 / 策划
   - 在其下新建子文件夹，子文件夹名就是分类名，例如：
       assets/videos/旅行/海边.mp4      -> 分类「旅行」
       assets/videos/短片/片头.mp4      -> 分类「短片」
       assets/photos/人像/1.jpg         -> 分类「人像」
       assets/posters/活动/主视觉.png   -> 分类「活动」
+      assets/planning/活动/方案.pdf    -> 分类「活动」
 
 用法：
   1. 把摄影 / 海报 / 视频放进对应文件夹（可建子文件夹）
@@ -34,10 +35,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PHOTO_DIR = os.path.join(ROOT, "assets", "photos")
 POSTER_DIR = os.path.join(ROOT, "assets", "posters")
 VIDEO_DIR = os.path.join(ROOT, "assets", "videos")
+PLANNING_DIR = os.path.join(ROOT, "assets", "planning")
 OUT = os.path.join(ROOT, "data.auto.js")
 
 PHOTO_EXT = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg", ".avif"}
 VIDEO_EXT = {".mp4", ".webm", ".mov", ".m4v", ".ogv", ".ogg"}
+DOCUMENT_EXT = {".pdf", ".doc", ".docx", ".ppt", ".pptx", ".xls", ".xlsx", ".txt", ".md"}
 
 
 def title_from_name(name):
@@ -63,6 +66,8 @@ def scan_dir(dir_path, kind, default_cat):
                 continue
             if kind == "video" and ext not in VIDEO_EXT:
                 continue
+            if kind == "planning" and ext not in PHOTO_EXT and ext not in DOCUMENT_EXT:
+                continue
 
             full = os.path.join(dirpath, fn)
             rel_to_root = os.path.relpath(full, ROOT).replace(os.sep, "/")
@@ -79,6 +84,8 @@ def scan_dir(dir_path, kind, default_cat):
             }
             if kind == "video":
                 item["duration"] = ""  # 时长可选，留空即可，需要时手动填写
+            if kind == "planning" and ext in DOCUMENT_EXT:
+                item["file"] = rel_to_root
             items.append(item)
     return items
 
@@ -87,7 +94,8 @@ def main():
     photos = scan_dir(PHOTO_DIR, "photo", "摄影")
     posters = scan_dir(POSTER_DIR, "poster", "海报")
     videos = scan_dir(VIDEO_DIR, "video", "视频")
-    works = photos + posters + videos
+    planning = scan_dir(PLANNING_DIR, "planning", "策划")
+    works = photos + posters + videos + planning
 
     lines = [
         "// 本文件由 tools/scan_assets.py 自动生成，可随时重新运行覆盖。",
@@ -97,10 +105,10 @@ def main():
     with open(OUT, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
-    print("已扫描摄影 %d 张、海报 %d 张、视频 %d 个，共 %d 条 -> %s"
-          % (len(photos), len(posters), len(videos), len(works), os.path.relpath(OUT, ROOT)))
+    print("已扫描摄影 %d 张、海报 %d 张、视频 %d 个、策划 %d 个，共 %d 条 -> %s"
+          % (len(photos), len(posters), len(videos), len(planning), len(works), os.path.relpath(OUT, ROOT)))
     if not works:
-        print("提示：assets/photos、assets/posters、assets/videos 目前没有媒体文件，放入素材后再运行本脚本。")
+        print("提示：assets/photos、assets/posters、assets/videos、assets/planning 目前没有文件，放入素材后再运行本脚本。")
     print("刷新浏览器即可看到作品；若已部署，请把 data.auto.js 一并上传。")
 
 

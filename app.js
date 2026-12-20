@@ -24,6 +24,18 @@
     return /\.(mp4|webm|mov|m4v|ogv|ogg)(\?|#|$)/i.test(String(src || ''));
   }
 
+  function isImageSrc(src) {
+    return /\.(jpg|jpeg|png|webp|gif|svg|avif)(\?|#|$)/i.test(String(src || ''));
+  }
+
+  function isDocumentSrc(src) {
+    return /\.(pdf|doc|docx|ppt|pptx|xls|xlsx|txt|md)(\?|#|$)/i.test(String(src || ''));
+  }
+
+  function planningFile(item) {
+    return item.file || (item.type === 'planning' && !isImageSrc(item.src) ? item.src : '');
+  }
+
   // 给视频地址追加 #t=0.5，让卡片封面直接显示第 0.5 秒画面
   function withTimeFragment(url) {
     url = String(url || '');
@@ -35,6 +47,7 @@
     if (!w || typeof w !== 'object') return false;
     if (w.type === 'photo' || w.type === 'poster') return !!w.src;
     if (w.type === 'video') return !!(w.src || w.embed || w.link);
+    if (w.type === 'planning') return !!(w.src || w.file || w.link);
     return false;
   }
 
@@ -119,18 +132,25 @@
   }
 
   function cardHTML(item, idx) {
-    var isImage = item.type === 'photo' || item.type === 'poster';
-    var action = isImage ? 'open-photo' : (item.embed || item.src ? 'open-video' : 'open-link');
+    var isImage = item.type === 'photo' || item.type === 'poster' || (item.type === 'planning' && isImageSrc(item.src));
+    var docSrc = planningFile(item);
+    var action = isImage ? 'open-photo' : (item.type === 'planning' && docSrc ? 'open-document' : (item.embed || item.src ? 'open-video' : 'open-link'));
     var media = '';
 
     if (isImage) {
       var pSrc = item.thumb || item.src;
-      var badgeText = item.type === 'poster' ? '海报' : '摄影';
-      var badgeCls = item.type === 'poster' ? 'card-badge--poster' : 'card-badge--photo';
-      var altText = item.title || (item.type === 'poster' ? '海报作品' : '摄影作品');
+      var badgeText = item.type === 'poster' ? '海报' : (item.type === 'planning' ? '策划' : '摄影');
+      var badgeCls = item.type === 'poster' ? 'card-badge--poster' : (item.type === 'planning' ? 'card-badge--planning' : 'card-badge--photo');
+      var altText = item.title || (item.type === 'poster' ? '海报作品' : (item.type === 'planning' ? '策划作品' : '摄影作品'));
       media = '<span class="card-media' + (item.type === 'poster' ? ' card-media--poster' : '') + '">' +
         '<img src="' + escapeHtml(pSrc) + '" alt="' + escapeHtml(altText) + '" loading="lazy">' +
         '<span class="card-badge ' + badgeCls + '">' + badgeText + '</span></span>';
+    } else if (item.type === 'planning') {
+      var docName = docSrc ? String(docSrc).split('/').pop() : '在线策划';
+      media = '<span class="card-media card-media--document">' +
+        '<span class="document-icon" aria-hidden="true">📄</span>' +
+        '<span class="document-name">' + escapeHtml(docName) + '</span>' +
+        '<span class="card-badge card-badge--planning">策划</span></span>';
     } else {
       var inner = '';
       if (item.poster) {
@@ -184,6 +204,7 @@
     $(id).classList.remove('open');
     if (!document.querySelector('.modal.open')) document.body.classList.remove('modal-open');
     if (id === 'videoModal') $('videoFrame').innerHTML = '';
+    if (id === 'documentModal') $('documentFrame').innerHTML = '';
     if (id === 'lightbox') $('lbImg').removeAttribute('src');
   }
 
@@ -195,8 +216,10 @@
   /* ---------- 图片灯箱（摄影 / 海报共用） ---------- */
   function openLightbox(filteredIndex) {
     var photo = state.filtered[filteredIndex];
-    if (!photo || (photo.type !== 'photo' && photo.type !== 'poster')) return;
-    state.lbList = state.filtered.filter(function (w) { return w.type === 'photo' || w.type === 'poster'; });
+    if (!photo || !(photo.type === 'photo' || photo.type === 'poster' || (photo.type === 'planning' && isImageSrc(photo.src)))) return;
+    state.lbList = state.filtered.filter(function (w) {
+      return w.type === 'photo' || w.type === 'poster' || (w.type === 'planning' && isImageSrc(w.src));
+    });
     state.lbIndex = state.lbList.indexOf(photo);
     if (state.lbIndex < 0) state.lbIndex = 0;
     renderLightbox();
@@ -207,7 +230,7 @@
     var item = state.lbList[state.lbIndex];
     if (!item) return;
     $('lbImg').src = item.src;
-    $('lbImg').alt = item.title || (item.type === 'poster' ? '海报作品' : '摄影作品');
+    $('lbImg').alt = item.title || (item.type === 'poster' ? '海报作品' : (item.type === 'planning' ? '策划作品' : '摄影作品'));
     $('lbTitle').textContent = item.title || '';
     var descEl = $('lbDesc');
     if (SHOW_DESC && item.description) {
@@ -223,6 +246,40 @@
     if (!state.lbList.length) return;
     state.lbIndex = (state.lbIndex + delta + state.lbList.length) % state.lbList.length;
     renderLightbox();
+  }
+
+  /* ---------- 策划文档弹窗（PDF 等可在浏览器内预览，其他格式提供下载/打开） ---------- */
+  function openDocument(item) {
+    var src = planningFile(item);
+    if (!src) return;
+    var frame = $('documentFrame');
+    frame.innerHTML = '';
+
+    if (isDocumentSrc(src) && /\.pdf(\?|#|$)/i.test(src)) {
+      var iframe = document.createElement('iframe');
+      iframe.src = src;
+      iframe.title = item.title || '策划文档';
+      iframe.loading = 'lazy';
+      frame.appendChild(iframe);
+    } else {
+      var fallback = document.createElement('div');
+      fallback.className = 'document-fallback';
+      fallback.innerHTML = '<span>📄</span><p>该文件可能需要下载后查看</p>';
+      frame.appendChild(fallback);
+    }
+
+    $('dmTitle').textContent = item.title || '策划文档';
+    var dmDesc = $('dmDesc');
+    if (SHOW_DESC && item.description) {
+      dmDesc.textContent = item.description;
+      dmDesc.style.display = '';
+    } else {
+      dmDesc.style.display = 'none';
+    }
+    var openLink = $('dmOpenLink');
+    openLink.href = src;
+    openLink.textContent = /\.pdf(\?|#|$)/i.test(src) ? '在新窗口打开 / 下载 PDF' : '打开 / 下载文件';
+    openModal('documentModal');
   }
 
   /* ---------- 视频弹窗（原生 video，原样播放，不压缩清晰度） ---------- */
@@ -265,6 +322,7 @@
   /* ---------- 选择本地素材文件夹（零安装、零命令） ---------- */
   var PHOTO_EXT = /\.(jpg|jpeg|png|webp|gif|svg|avif)$/i;
   var VIDEO_EXT = /\.(mp4|webm|mov|m4v|ogv|ogg)$/i;
+  var DOCUMENT_EXT = /\.(pdf|doc|docx|ppt|pptx|xls|xlsx|txt|md)$/i;
 
   function titleFromName(name) {
     var base = String(name || '').replace(/\.[^.]+$/, '');
@@ -272,7 +330,7 @@
   }
 
   // 从 File 对象的 webkitRelativePath 解析分类：
-  // 期望结构：.../photos/旅行/海边.jpg、.../posters/活动海报.png、.../videos/旅行/海边.mp4
+  // 期望结构：.../photos/旅行/海边.jpg、.../posters/活动海报.png、.../videos/旅行/海边.mp4、.../planning/方案.pdf
   function parsePickedFile(file) {
     var rel = file.webkitRelativePath || file.name;
     var parts = rel.split('/');
@@ -280,6 +338,7 @@
     var kind = null;
     if (PHOTO_EXT.test(file.name)) kind = 'photo';
     else if (VIDEO_EXT.test(file.name)) kind = 'video';
+    else if (DOCUMENT_EXT.test(file.name)) kind = 'planning';
     if (!kind) return null;
 
     // 排除网站自带的占位图 / 图标 / 封面，避免被误当成用户作品（favicon、头像、占位图、视频封面等）
@@ -288,22 +347,23 @@
     var isSystemAsset = /^(favicon|avatar|transparent|video-poster|og[-_]?image|placeholder)/.test(nameNoExt);
     if (inPlaceholder || isSystemAsset) return null;
 
-    // 找到 photos / posters / videos 这一层目录；图片在 posters 层归为海报
+    // 找到 photos / posters / videos / planning 这一层目录；图片在 posters 层归为海报
     var idx = -1;
     for (var i = 0; i < parts.length - 1; i++) {
       var p = parts[i].toLowerCase();
       if (p === 'posters' || p === 'poster') { if (kind === 'photo') kind = 'poster'; idx = i; break; }
       if (p === 'photos' || p === 'photo') { idx = i; break; }
       if (p === 'videos' || p === 'video') { idx = i; break; }
+      if (p === 'planning' || p === 'plan' || p === 'plans') { idx = i; break; }
     }
 
-    var defaultCat = kind === 'poster' ? '海报' : (kind === 'video' ? '视频' : '摄影');
+    var defaultCat = kind === 'poster' ? '海报' : (kind === 'video' ? '视频' : (kind === 'planning' ? '策划' : '摄影'));
     var category = defaultCat;
     if (idx !== -1 && parts.length - 1 > idx + 1) {
       // 目录层之后的第一级子文件夹作为分类（如 posters/活动/主视觉.png -> 分类「活动」）
       category = parts[idx + 1];
     }
-    return {
+    var item = {
       type: kind,
       title: titleFromName(file.name),
       src: URL.createObjectURL(file),
@@ -312,6 +372,8 @@
       _rel: rel,
       _fileName: file.name
     };
+    if (kind === 'planning' && DOCUMENT_EXT.test(file.name)) item.file = item.src;
+    return item;
   }
 
   function bindFolderPicker() {
@@ -339,9 +401,10 @@
           var photos = picked.filter(function (w) { return w.type === 'photo'; }).length;
           var posters = picked.filter(function (w) { return w.type === 'poster'; }).length;
           var videos = picked.filter(function (w) { return w.type === 'video'; }).length;
-          hint.textContent = '已读取 ' + photos + ' 张摄影、' + posters + ' 张海报、' + videos + ' 个视频（仅本次浏览有效，刷新需重新选择）';
+          var planning = picked.filter(function (w) { return w.type === 'planning'; }).length;
+          hint.textContent = '已读取 ' + photos + ' 张摄影、' + posters + ' 张海报、' + videos + ' 个视频、' + planning + ' 个策划文件（仅本次浏览有效，刷新需重新选择）';
         } else {
-          hint.textContent = '该文件夹里没有识别到摄影 / 海报 / 视频，请选择包含 photos、posters 或 videos 的文件夹';
+          hint.textContent = '该文件夹里没有识别到摄影 / 海报 / 视频 / 策划，请选择包含 photos、posters、videos 或 planning 的文件夹';
         }
       }
       rebuildWorks();
@@ -371,6 +434,7 @@
       var item = state.filtered[idx];
       if (!item) return;
       if (card.dataset.action === 'open-photo') openLightbox(idx);
+      else if (card.dataset.action === 'open-document') openDocument(item);
       else if (card.dataset.action === 'open-video') openVideo(item);
       else if (card.dataset.action === 'open-link' && item.link) {
         window.open(item.link, '_blank', 'noopener');

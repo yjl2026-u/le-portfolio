@@ -12,12 +12,5 @@ window.AUTO_WORKS = [
     "title": "poster placeholder 2",
     "src": "assets/posters/poster-placeholder-2.svg",
     "category": "海报"
-  },
-  {
-    "type": "video",
-    "title": "古风混剪 1",
-    "src": "assets/videos/混剪/古风混剪_1.mp4",
-    "category": "混剪",
-    "duration": ""
   }
 ];

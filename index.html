@@ -83,7 +83,7 @@
             <span class="section-index">01</span>
             <h2>作品精选</h2>
           </div>
-          <p>点击摄影或海报放大查看，点击视频直接在页面内播放；可按类型筛选。</p>
+          <p>点击摄影、海报或策划图片放大查看，点击视频直接在页面内播放；策划文档和外链可直接打开。</p>
         </div>
 
         <div class="filters" aria-label="作品筛选">
@@ -92,6 +92,7 @@
             <button class="chip" type="button" data-type="photo">摄影</button>
             <button class="chip" type="button" data-type="video">视频</button>
             <button class="chip" type="button" data-type="poster">海报</button>
+            <button class="chip" type="button" data-type="planning">策划</button>
           </div>
           <div class="filter-group folder-picker">
             <button class="chip chip-action" type="button" id="pickFolderBtn" title="无需安装任何东西：选择你放摄影 / 海报 / 视频的文件夹，网站自动读取（含子文件夹分类）">📁 选择素材文件夹</button>
@@ -104,7 +105,7 @@
 
         <div class="empty" id="emptyState" hidden>
           <p class="empty-title">这里还没有作品</p>
-          <p class="muted">方式一：点上方「📁 选择素材文件夹」，选中 <code>assets</code> 文件夹（或里面的 photos / posters / videos）即可自动显示；方式二：把摄影 / 海报 / 视频放进 <code>assets/photos</code>、<code>assets/posters</code> 或 <code>assets/videos</code>，在 <code>data.js</code> 里添加条目。</p>
+          <p class="muted">方式一：点上方「📁 选择素材文件夹」，选中 <code>assets</code> 文件夹（或里面的 photos / posters / videos / planning）即可自动显示；方式二：把摄影 / 海报 / 视频 / 策划文件放进 <code>assets/photos</code>、<code>assets/posters</code>、<code>assets/videos</code> 或 <code>assets/planning</code>，在 <code>data.js</code> 里添加条目。</p>
         </div>
       </div>
     </section>
@@ -113,7 +114,7 @@
 
   <footer class="site-footer">
     <div class="container">
-      <p>© <span id="year"></span> <span id="footerName">LE作品集</span> </p>
+      <p>© <span id="year"></span> <span id="footerName">LE作品集</span></p>
     </div>
   </footer>
 
@@ -140,6 +141,19 @@
       <div class="video-caption">
         <h3 id="vmTitle"></h3>
         <p id="vmDesc"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 策划文档弹窗 ===== -->
+  <div class="modal document-modal" id="documentModal" role="dialog" aria-modal="true" aria-label="策划文档">
+    <button class="modal-close" type="button" data-close="documentModal" aria-label="关闭">×</button>
+    <div class="document-modal-body">
+      <div class="document-frame" id="documentFrame"></div>
+      <div class="video-caption">
+        <h3 id="dmTitle"></h3>
+        <p id="dmDesc"></p>
+        <a class="document-open-link" id="dmOpenLink" href="#" target="_blank" rel="noopener noreferrer">在新窗口打开 / 下载文件</a>
       </div>
     </div>
   </div>
