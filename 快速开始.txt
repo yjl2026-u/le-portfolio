@@ -1,0 +1,45 @@
+LE作品集 · 快速开始（3 步）
+================================
+
+1. 解压压缩包，得到 portfolio-site 文件夹。
+
+2. 放素材：
+   - 摄影放进  assets\photos\
+   - 海报放进  assets\posters\
+   - 视频放进  assets\videos\
+   - 想加分类标签：在 photos / posters / videos 里新建子文件夹，文件夹名会显示在作品卡片上
+     （例如 assets\posters\活动\主视觉.png、assets\videos\旅行\海边.mp4）。
+     注意：页面顶部只按类型筛选（全部/摄影/视频/海报），分类仅作卡片标签。
+
+3. 预览（二选一）：
+
+   ★ 最简单（不用装 Python、不用敲命令）：
+     双击 index.html 打开网页 → 在「作品精选」区点
+     「📁 选择素材文件夹」→ 选中 assets 文件夹，摄影 / 海报 / 视频自动出现。
+     （也可只选 photos、posters 或 videos 文件夹；仅本次浏览有效，刷新后需重新选择）
+
+   ★ 长期使用 / 部署上线：
+     - 用记事本打开 data.js，修改站名（title）、名字（author）、
+       首页简介（bio）和作品列表（works）。
+     - 若已安装 Python：直接双击本文件夹里的「一键扫描.bat」
+       （Mac 双击「一键扫描.command」），它会自动扫描素材并生成
+       data.auto.js，完成后刷新浏览器即可；不用敲命令。
+       （没装 Python 可跳过，直接手动改 data.js）
+
+------------------------------------------------------------
+本地预览（可选，避免个别浏览器限制）：
+   在 portfolio-site 文件夹地址栏输入 cmd 回车，运行：
+       python -m http.server 8000
+   然后浏览器打开 http://localhost:8000
+
+------------------------------------------------------------
+免费部署成固定网址（写进简历）：
+   打开 DEPLOY.md，按 Netlify 拖拽 / GitHub Pages / Vercel 任选一种。
+   推荐新手：打开 https://app.netlify.com/drop ，把整个
+   portfolio-site 文件夹拖进去，立刻得到一个免费网址。
+
+------------------------------------------------------------
+隐藏作品简介：
+   打开 data.js，把 showDescription: true 改成 false 即可全局隐藏。
+
+详细说明见 README.md。

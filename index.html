@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LE作品集</title>
+  <meta name="description" content="LE作品集 — 简洁孟菲斯风的个人摄影、海报与视频作品集，点击作品即可查看大图或直接播放视频，可免费部署为固定网址写进简历。" />
+  <meta name="author" content="LE" />
+  <meta name="keywords" content="LE作品集,摄影作品集,海报设计,视频作品集,个人作品集,Portfolio" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <!-- 社交分享预览（Open Graph）：部署后可把 og:image 换成一张 1200x630 的封面图绝对地址，例如 https://你的域名/assets/og.jpg -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="LE作品集" />
+  <meta property="og:description" content="摄影 · 海报 · 视频作品集 · 点击直接播放" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- 主题初始化：在页面渲染前读取本地偏好，避免闪烁 -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('pf-theme');
+        var theme = saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+</head>
+<body>
+  <!-- 简洁孟菲斯背景点缀：纯装饰、不响应交互、层级低于正文，仅在留白处可见 -->
+  <div class="memphis-bg" aria-hidden="true">
+    <i class="g g-dots"></i>
+    <i class="g g-dots g-dots--2"></i>
+    <i class="g g-tri"></i>
+    <i class="g g-wave"></i>
+    <i class="g g-cross"></i>
+    <i class="g g-ring"></i>
+    <i class="g g-chev"></i>
+    <i class="g g-ruler"></i>
+  </div>
+
+  <!-- ===== 顶部导航 ===== -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="#home" id="brand">LE作品集</a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="siteNav">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="site-nav" id="siteNav" aria-label="主导航">
+        <a href="#home">首页</a>
+        <a href="#works">作品</a>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换深色或浅色模式"></button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== 首页 Hero（杂志封面） ===== -->
+    <section class="hero" id="home">
+      <div class="container hero-inner">
+        <div class="hero-text">
+          <p class="hero-eyebrow" id="heroEyebrow">摄影 · 影像 · 记录</p>
+          <h1 class="hero-title" id="heroTitle">你好，我是 <span id="heroName">LE</span></h1>
+          <p class="hero-bio" id="heroBio">这里是 LE 的摄影、海报与视频作品集。点击作品即可查看大图或直接播放视频。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#works">查看作品</a>
+          </div>
+        </div>
+        <div class="hero-avatar">
+          <img id="heroAvatar" src="assets/placeholders/avatar-placeholder.svg" alt="LE 的头像" />
+          <p class="hero-caption">LE PORTFOLIO · 2026</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 作品画廊 ===== -->
+    <section class="works" id="works">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head-top">
+            <span class="section-index">01</span>
+            <h2>作品精选</h2>
+          </div>
+          <p>点击摄影或海报放大查看，点击视频直接在页面内播放；可按类型筛选。</p>
+        </div>
+
+        <div class="filters" aria-label="作品筛选">
+          <div class="filter-group" id="typeFilters" role="tablist" aria-label="按类型筛选">
+            <button class="chip is-active" type="button" data-type="all">全部</button>
+            <button class="chip" type="button" data-type="photo">摄影</button>
+            <button class="chip" type="button" data-type="video">视频</button>
+            <button class="chip" type="button" data-type="poster">海报</button>
+          </div>
+          <div class="filter-group folder-picker">
+            <button class="chip chip-action" type="button" id="pickFolderBtn" title="无需安装任何东西：选择你放摄影 / 海报 / 视频的文件夹，网站自动读取（含子文件夹分类）">📁 选择素材文件夹</button>
+            <input type="file" id="folderInput" webkitdirectory directory multiple hidden />
+            <span class="folder-hint" id="folderHint"></span>
+          </div>
+        </div>
+
+        <div class="grid" id="galleryGrid"></div>
+
+        <div class="empty" id="emptyState" hidden>
+          <p class="empty-title">这里还没有作品</p>
+          <p class="muted">方式一：点上方「📁 选择素材文件夹」，选中 <code>assets</code> 文件夹（或里面的 photos / posters / videos）即可自动显示；方式二：把摄影 / 海报 / 视频放进 <code>assets/photos</code>、<code>assets/posters</code> 或 <code>assets/videos</code>，在 <code>data.js</code> 里添加条目。</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© <span id="year"></span> <span id="footerName">LE作品集</span> </p>
+    </div>
+  </footer>
+
+  <!-- ===== 图片灯箱（摄影 / 海报共用） ===== -->
+  <div class="modal lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片查看器">
+    <button class="modal-close" type="button" data-close="lightbox" aria-label="关闭">×</button>
+    <button class="lightbox-nav lightbox-prev" id="lbPrev" type="button" aria-label="上一张">‹</button>
+    <div class="lightbox-body">
+      <img id="lbImg" src="assets/placeholders/transparent.svg" alt="" />
+      <div class="lightbox-caption">
+        <h3 id="lbTitle"></h3>
+        <p id="lbDesc"></p>
+        <span class="lightbox-count" id="lbCount"></span>
+      </div>
+    </div>
+    <button class="lightbox-nav lightbox-next" id="lbNext" type="button" aria-label="下一张">›</button>
+  </div>
+
+  <!-- ===== 视频播放弹窗 ===== -->
+  <div class="modal video-modal" id="videoModal" role="dialog" aria-modal="true" aria-label="视频播放">
+    <button class="modal-close" type="button" data-close="videoModal" aria-label="关闭">×</button>
+    <div class="video-modal-body">
+      <div class="video-frame" id="videoFrame"></div>
+      <div class="video-caption">
+        <h3 id="vmTitle"></h3>
+        <p id="vmDesc"></p>
+      </div>
+    </div>
+  </div>
+
+  <button class="back-top" id="backTop" type="button" aria-label="回到顶部">↑</button>
+
+  <!-- 数据配置：先加载 data.js，再加载可选的自动扫描结果，最后加载 app.js -->
+  <script src="data.js"></script>
+  <script src="data.auto.js" onerror="void 0"></script>
+  <script src="app.js"></script>
+</body>
+</html>

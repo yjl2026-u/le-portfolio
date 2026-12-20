@@ -1,0 +1,8 @@
+把你的照片放到这个文件夹（assets/photos/）。
+
+支持格式：.jpg  .jpeg  .png  .webp  .gif  .svg
+建议：
+1. 单张照片尽量压缩到 1MB 以内（可免费使用 https://tinypng.com 压缩），网站打开更快。
+2. 文件名用英文或数字，例如 travel-01.jpg，尽量不要用中文和空格，部署到网上更稳妥。
+3. 放好后，用记事本打开项目根目录的 data.js，把对应作品的 src 改成 "assets/photos/你的文件名.jpg"。
+4. 也可以运行 python3 tools/scan_assets.py 自动扫描本文件夹并生成作品清单（见 README.md）。

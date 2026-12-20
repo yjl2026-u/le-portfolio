@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="gv" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#334155"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#gv)"/>
+  <circle cx="640" cy="330" r="86" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.85)" stroke-width="6"/>
+  <path d="M612 288 L690 330 L612 372 Z" fill="#ffffff"/>
+  <text x="640" y="500" text-anchor="middle" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="40" font-weight="700" fill="#ffffff">示例视频封面</text>
+  <text x="640" y="552" text-anchor="middle" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="24" fill="rgba(255,255,255,0.75)">点击播放 · 替换为你的视频封面</text>
+</svg>
