@@ -59,7 +59,111 @@ window.PORTFOLIO_DATA = {
      file        策划文档地址（可选，PDF / Word / PPT 等；有 src 时也可直接作为文档打开）
   ------------------------------------------------------------ */
   works: [
-
+{
+  type: "photo",
+  title: "风光作品 01",
+  src: "assets/photos/landscape/001.jpg",
+  category: "风光",
+  date: "2026-12"
+},
+{
+  type: "photo",
+  title: "风光作品 02",
+  src: "assets/photos/landscape/002.jpg",
+  category: "风光",
+  date: "2026-12"
+},
+{
+  type: "photo",
+  title: "风光作品 03",
+  src: "assets/photos/landscape/003.jpg",
+  category: "风光",
+  date: "2026-12"
+},
+{
+  type: "photo",
+  title: "风光作品 04",
+  src: "assets/photos/landscape/004.jpg",
+  category: "风光",
+  date: "2026-12"
+},
+{
+  type: "photo",
+  title: "风光作品 05",
+  src: "assets/photos/landscape/005.jpg",
+  category: "风光",
+  date: "2026-12"
+},
+{
+  type: "photo",
+  title: "风光作品 06",
+  src: "assets/photos/landscape/006.jpg",
+  category: "风光",
+  date: "2026-12"
+},
+{
+  type: "photo",
+  title: "风光作品 07",
+  src: "assets/photos/landscape/007.jpg",
+  category: "风光",
+  date: "2026-12"
+},
+{
+  type: "photo",
+  title: "风光作品 08",
+  src: "assets/photos/landscape/008.jpg",
+  category: "风光",
+  date: "2026-12"
+},
+{
+  type: "photo",
+  title: "风光作品 09",
+  src: "assets/photos/landscape/009.jpg",
+  category: "风光",
+  date: "2026-12"
+},
+{
+  type: "photo",
+  title: "风光作品 10",
+  src: "assets/photos/landscape/010.jpg",
+  category: "风光",
+  date: "2026-12"
+},
+{
+  type: "photo",
+  title: "风光作品 11",
+  src: "assets/photos/landscape/011.jpg",
+  category: "风光",
+  date: "2026-12"
+},
+{
+  type: "photo",
+  title: "风光作品 12",
+  src: "assets/photos/landscape/012.jpg",
+  category: "风光",
+  date: "2026-12"
+},
+{
+  type: "photo",
+  title: "风光作品 13",
+  src: "assets/photos/landscape/013.jpg",
+  category: "风光",
+  date: "2026-12"
+},
+{
+  type: "photo",
+  title: "风光作品 14",
+  src: "assets/photos/landscape/014.jpg",
+  category: "风光",
+  date: "2026-12"
+},
+{
+  type: "photo",
+  title: "风光作品 15",
+  src: "assets/photos/landscape/015.jpg",
+  category: "风光",
+  date: "2026-12"
+}
     
   ]
 };
